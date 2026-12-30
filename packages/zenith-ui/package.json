@@ -1,6 +1,6 @@
 {
   "name": "zenith-ui-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A dark-first, accessible React component library. 12 components, 14 Figma designs, zero runtime dependencies.",
   "license": "MIT",
   "author": "Colin LeBlanc",
