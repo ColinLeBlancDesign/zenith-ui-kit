@@ -36,6 +36,53 @@
   box-shadow: 0 0 0 2px var(--zen-ring-offset), 0 0 0 4px var(--zen-accent);
 }
 
+/* ----------------------------------------------------------------------------
+   Pressed state. Controls shrink to --zen-press-scale while held. Text fields
+   are left out on purpose: the text would shift while you drag to select it.
+   -------------------------------------------------------------------------- */
+.zen-btn,
+.zen-textbtn,
+.zen-checkbox,
+.zen-radio,
+.zen-switch,
+.zen-radiocard,
+.zen-field__clear,
+.zen-combobox__trigger {
+  position: relative;
+}
+.zen-btn:active:not(:disabled):not([aria-disabled="true"]),
+.zen-textbtn:active:not(:disabled),
+.zen-checkbox:active:not(.zen-checkbox--disabled),
+.zen-radio:active:not(.zen-radio--disabled),
+.zen-switch:active:not(.zen-switch--disabled) .zen-switch__track,
+.zen-field__clear:active,
+.zen-combobox__trigger:active:not(:disabled) {
+  scale: var(--zen-press-scale);
+}
+/* Separate rule so browsers without :has() keep the ones above */
+.zen-radiocard:active:not(:has(.zen-radiocard__input:disabled)) {
+  scale: var(--zen-press-scale);
+}
+/* Keep the hit area full size while the visual shrinks, so a press right on the
+   edge still registers as a click. */
+.zen-btn:active::after,
+.zen-textbtn:active::after,
+.zen-checkbox:active::after,
+.zen-radio:active::after,
+.zen-radiocard:active::after,
+.zen-field__clear:active::after,
+.zen-combobox__trigger:active::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1.6% - 2px);
+  z-index: -1;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --zen-press-scale: 1;
+  }
+}
+
 /* Visually-hidden native input that stays accessible */
 .zen-vh-input {
   position: absolute;
@@ -66,7 +113,8 @@
   user-select: none;
   text-decoration: none;
   transition: background-color 0.15s ease, color 0.15s ease,
-    border-color 0.15s ease, box-shadow 0.15s ease;
+    border-color 0.15s ease, box-shadow 0.15s ease,
+    scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-btn:focus-visible {
   outline: none;
@@ -85,7 +133,8 @@
   background: var(--zen-fill);
   color: var(--zen-text-invert);
 }
-.zen-btn--primary:hover:not(:disabled):not([aria-disabled="true"]) {
+.zen-btn--primary:hover:not(:disabled):not([aria-disabled="true"]),
+.zen-btn--primary:active:not(:disabled):not([aria-disabled="true"]) {
   background: var(--zen-fill-hover);
 }
 .zen-btn--primary:disabled,
@@ -99,7 +148,8 @@
   color: var(--zen-text);
   border-color: var(--zen-border-strong);
 }
-.zen-btn--secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+.zen-btn--secondary:hover:not(:disabled):not([aria-disabled="true"]),
+.zen-btn--secondary:active:not(:disabled):not([aria-disabled="true"]) {
   background: var(--zen-surface-2);
 }
 .zen-btn--secondary:disabled,
@@ -144,11 +194,15 @@
   line-height: 1;
   cursor: pointer;
   text-decoration: none;
-  transition: box-shadow 0.15s ease, color 0.15s ease;
+  transition: box-shadow 0.15s ease, color 0.15s ease,
+    scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-textbtn:hover:not(:disabled) {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.zen-textbtn:active:not(:disabled) {
+  text-decoration: none;
 }
 .zen-textbtn:focus-visible {
   outline: none;
@@ -181,7 +235,7 @@
 .zen-textbtn__state--added {
   opacity: 0;
   transform: translateY(6px);
-  color: var(--zen-success);
+  color: var(--zen-success-text);
 }
 .zen-textbtn--added .zen-textbtn__state--default {
   opacity: 0;
@@ -238,7 +292,7 @@
   font-size: 15px;
   color: var(--zen-text);
   cursor: pointer;
-  position: relative;
+  transition: scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-checkbox__box {
   width: 18px;
@@ -260,7 +314,8 @@
   transform: scale(0.6);
   transition: opacity 0.12s ease, transform 0.12s ease;
 }
-.zen-checkbox:not(.zen-checkbox--disabled):hover .zen-checkbox__box {
+.zen-checkbox:not(.zen-checkbox--disabled):hover .zen-checkbox__box,
+.zen-checkbox:not(.zen-checkbox--disabled):active .zen-checkbox__box {
   border-color: var(--zen-accent);
 }
 .zen-vh-input:checked + .zen-checkbox__box {
@@ -299,6 +354,7 @@
   font-size: 15px;
   color: var(--zen-text);
   cursor: pointer;
+  transition: scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-radio__circle {
   position: relative;
@@ -322,7 +378,8 @@
   transform: scale(0);
   transition: transform 0.12s ease;
 }
-.zen-radio:not(.zen-radio--disabled):hover .zen-radio__circle {
+.zen-radio:not(.zen-radio--disabled):hover .zen-radio__circle,
+.zen-radio:not(.zen-radio--disabled):active .zen-radio__circle {
   border-color: var(--zen-accent);
 }
 .zen-vh-input:checked + .zen-radio__circle {
@@ -341,10 +398,10 @@
 }
 .zen-radio--disabled .zen-radio__circle {
   background: var(--zen-surface);
-  border-color: var(--zen-text-disabled);
+  border-color: var(--zen-grey-dark);
 }
 .zen-radio--disabled .zen-radio__circle::after {
-  background: var(--zen-text-disabled);
+  background: var(--zen-grey-dark);
 }
 
 /* ----------------------------------------------------------------------------
@@ -365,7 +422,8 @@
   flex-shrink: 0;
   border-radius: var(--zen-radius-round);
   background: var(--zen-switch-off);
-  transition: background-color 0.18s ease, box-shadow 0.15s ease;
+  transition: background-color 0.18s ease, box-shadow 0.15s ease,
+    scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-switch__knob {
   position: absolute;
@@ -414,17 +472,22 @@
   padding: var(--zen-space-15);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    box-shadow 0.15s ease, scale var(--zen-press-duration) var(--zen-press-ease);
 }
-.zen-radiocard:hover {
+.zen-radiocard:hover,
+.zen-radiocard:active:not(:has(.zen-radiocard__input:disabled)) {
   background: var(--zen-accent-subtle);
 }
 /* Pills invert (swap text/surface) when the card is hovered or selected */
 .zen-radiocard:hover .zen-pill,
+.zen-radiocard:active:not(:has(.zen-radiocard__input:disabled)) .zen-pill,
 .zen-radiocard--selected .zen-pill,
 .zen-radiocard:has(.zen-radiocard__input:checked) .zen-pill {
   background: var(--zen-pill-fg);
   color: var(--zen-pill-bg);
+}
+.zen-radiocard:is(:hover, :active):not(:has(.zen-radiocard__input:disabled)) .zen-radio__circle {
+  border-color: var(--zen-accent);
 }
 .zen-radiocard__row {
   display: flex;
@@ -488,7 +551,7 @@
   gap: 8px;
   height: 40px;
   padding: 0 12px;
-  border: 1.5px solid var(--zen-border);
+  border: 1.5px solid var(--zen-field-border);
   border-radius: var(--zen-radius-m);
   background: var(--zen-surface);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -496,6 +559,11 @@
 .zen-input:focus-within,
 .zen-search__box:focus-within {
   border-color: var(--zen-accent);
+}
+/* When the clear button has keyboard focus, only it shows the focus colour */
+.zen-input:has(.zen-field__clear:focus-visible),
+.zen-search__box:has(.zen-field__clear:focus-visible) {
+  border-color: var(--zen-field-border);
 }
 .zen-input__el {
   flex: 1;
@@ -539,7 +607,8 @@
   color: var(--zen-text);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease,
+    scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-field__clear:hover {
   background: var(--zen-surface-2);
@@ -583,7 +652,7 @@
   width: 100%;
   height: 40px;
   padding: 0 12px;
-  border: 1.5px solid var(--zen-border);
+  border: 1.5px solid var(--zen-field-border);
   border-radius: var(--zen-radius-m);
   background: var(--zen-surface);
   color: var(--zen-text);
@@ -591,7 +660,8 @@
   font-size: 15px;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease,
+    scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-combobox__trigger:focus-visible,
 .zen-combobox__trigger--open {

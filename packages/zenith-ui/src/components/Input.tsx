@@ -100,7 +100,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             className="zen-field__clear"
             aria-label="Clear"
             onClick={handleClear}
-            tabIndex={-1}
           >
             <CloseIcon />
           </button>

@@ -160,7 +160,7 @@ export default function App() {
     eyebrow: "Actions",
     title: "Button",
     lede:
-      "Primary, secondary and tertiary styles. Hover, keyboard-focus and disabled states are all wired up.",
+      "Primary, secondary and tertiary styles. Hover, pressed, keyboard-focus and disabled states are all wired up.",
     content: (
       <>
         <Demo
