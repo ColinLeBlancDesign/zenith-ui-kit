@@ -14,7 +14,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 /**
  * Button — primary (filled), secondary (outlined) and tertiary (bare) styles.
- * Hover / focus / disabled states are handled via CSS to match the Figma kit.
+ * Hover / pressed / focus / disabled states are handled via CSS to match the Figma kit.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = "primary", size = "md", block, className, type = "button", ...rest },

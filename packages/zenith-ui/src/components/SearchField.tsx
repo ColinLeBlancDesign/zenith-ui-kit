@@ -89,7 +89,6 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
               className="zen-field__clear"
               aria-label="Clear search"
               onClick={handleClear}
-              tabIndex={-1}
             >
               <CloseIcon />
             </button>
