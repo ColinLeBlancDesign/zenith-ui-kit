@@ -37,8 +37,9 @@
 }
 
 /* ----------------------------------------------------------------------------
-   Pressed state. Controls shrink to --zen-press-scale while held. Text fields
-   are left out on purpose: the text would shift while you drag to select it.
+   Pressed state. Controls shrink to --zen-press-scale while held. Checkbox,
+   radio and switch only shrink the box, circle or knob, so labels never move.
+   Text fields and the combobox are left out on purpose.
    -------------------------------------------------------------------------- */
 .zen-btn,
 .zen-textbtn,
@@ -46,17 +47,15 @@
 .zen-radio,
 .zen-switch,
 .zen-radiocard,
-.zen-field__clear,
-.zen-combobox__trigger {
+.zen-field__clear {
   position: relative;
 }
 .zen-btn:active:not(:disabled):not([aria-disabled="true"]),
 .zen-textbtn:active:not(:disabled),
-.zen-checkbox:active:not(.zen-checkbox--disabled),
-.zen-radio:active:not(.zen-radio--disabled),
-.zen-switch:active:not(.zen-switch--disabled) .zen-switch__track,
-.zen-field__clear:active,
-.zen-combobox__trigger:active:not(:disabled) {
+.zen-checkbox:active:not(.zen-checkbox--disabled) .zen-checkbox__box,
+.zen-radio:active:not(.zen-radio--disabled) .zen-radio__circle,
+.zen-switch:active:not(.zen-switch--disabled) .zen-switch__knob,
+.zen-field__clear:active {
   scale: var(--zen-press-scale);
 }
 /* Separate rule so browsers without :has() keep the ones above */
@@ -67,11 +66,8 @@
    edge still registers as a click. */
 .zen-btn:active::after,
 .zen-textbtn:active::after,
-.zen-checkbox:active::after,
-.zen-radio:active::after,
 .zen-radiocard:active::after,
-.zen-field__clear:active::after,
-.zen-combobox__trigger:active::after {
+.zen-field__clear:active::after {
   content: "";
   position: absolute;
   inset: calc(-1.6% - 2px);
@@ -292,7 +288,6 @@
   font-size: 15px;
   color: var(--zen-text);
   cursor: pointer;
-  transition: scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-checkbox__box {
   width: 18px;
@@ -304,7 +299,7 @@
   display: grid;
   place-items: center;
   transition: background-color 0.15s ease, border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    box-shadow 0.15s ease, scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-checkbox__check {
   width: 12px;
@@ -354,7 +349,6 @@
   font-size: 15px;
   color: var(--zen-text);
   cursor: pointer;
-  transition: scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-radio__circle {
   position: relative;
@@ -364,7 +358,8 @@
   border: 1.75px solid var(--zen-border-strong);
   border-radius: var(--zen-radius-round);
   background: var(--zen-surface);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease,
+    scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-radio__circle::after {
   content: "";
@@ -422,8 +417,7 @@
   flex-shrink: 0;
   border-radius: var(--zen-radius-round);
   background: var(--zen-switch-off);
-  transition: background-color 0.18s ease, box-shadow 0.15s ease,
-    scale var(--zen-press-duration) var(--zen-press-ease);
+  transition: background-color 0.18s ease, box-shadow 0.15s ease;
 }
 .zen-switch__knob {
   position: absolute;
@@ -434,13 +428,14 @@
   border-radius: var(--zen-radius-round);
   background: var(--zen-switch-knob);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 0.18s ease;
+  transition: translate 0.18s ease,
+    scale var(--zen-press-duration) var(--zen-press-ease);
 }
 .zen-vh-input:checked + .zen-switch__track {
   background: var(--zen-accent);
 }
 .zen-vh-input:checked + .zen-switch__track .zen-switch__knob {
-  transform: translateX(14px);
+  translate: 14px 0;
 }
 .zen-vh-input:focus-visible + .zen-switch__track {
   box-shadow: 0 0 0 2px var(--zen-ring-offset), 0 0 0 4px var(--zen-accent);
@@ -660,8 +655,7 @@
   font-size: 15px;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease,
-    scale var(--zen-press-duration) var(--zen-press-ease);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .zen-combobox__trigger:focus-visible,
 .zen-combobox__trigger--open {
